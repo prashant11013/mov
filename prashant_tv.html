@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PRASHANT TV — Stream Movies, Bollywood, TV Series &amp; Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#121215',
+            elevated: '#1B1B20',
+            accent: '#E50914',
+            'accent-light': '#FF2A36',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Minimal base styles for crisp scrolling, cinema red focus outlines, and zero GPU bloat */
+    html, body {
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Clean red focus outline for keyboard & Fire TV remote navigation */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #E50914;
+      outline-offset: 2px;
+    }
+
+    /* Search spotlight glow */
+    .search-glow:focus-within {
+      border-color: #E50914;
+      box-shadow: 0 0 0 1px #E50914, 0 0 24px rgba(229, 9, 20, 0.28);
+    }
+
+    /* Subtle hover/focus play badge on poster & episode cards */
+    .poster-card .play-overlay,
+    .ep-card .play-overlay {
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .poster-card:hover .play-overlay,
+    .poster-card:focus-visible .play-overlay,
+    .ep-card:hover .play-overlay,
+    .ep-card:focus-visible .play-overlay {
+      opacity: 1;
+    }
+
+    .poster-card:hover .poster-frame,
+    .poster-card:focus-visible .poster-frame {
+      border-color: #E50914;
+    }
+
+    .ep-card:hover,
+    .ep-card:focus-visible {
+      border-color: rgba(229, 9, 20, 0.75);
+    }
+
+    .ep-card.is-playing {
+      border-color: #E50914;
+      box-shadow: 0 0 18px rgba(229, 9, 20, 0.28);
+    }
+
+    /* Line clamping utilities */
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Skeleton shimmer */
+    @keyframes pulseBg {
+      0%, 100% { background-color: #141418; }
+      50% { background-color: #1F1F26; }
+    }
+    .skeleton-box {
+      animation: pulseBg 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-zinc-100 antialiased selection:bg-accent selection:text-white">
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full bg-[#09090B]/95 border-b border-white/[0.07]">
+    <div class="max-w-[1440px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <!-- Brand & Primary Links -->
+      <div class="flex items-center gap-6 lg:gap-8 min-w-0">
+        <button
+          type="button"
+          id="brand-home-btn"
+          class="flex items-center gap-2.5 shrink-0 group cursor-pointer"
+          aria-label="Prashant TV Home"
+        >
+          <span class="w-8 h-8 rounded-lg bg-accent group-hover:bg-accent-light flex items-center justify-center transition-colors shadow-sm">
+            <span class="text-white font-black text-base leading-none">P</span>
+          </span>
+          <span class="font-extrabold tracking-[0.12em] text-sm sm:text-base text-white">
+            PRASHANT<span class="text-accent ml-1">TV</span>
+          </span>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Main Navigation">
+          <button type="button" data-nav="home" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer">Home</button>
+          <button type="button" data-nav="bollywood" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer">Bollywood</button>
+          <button type="button" data-nav="movies" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer">Movies</button>
+          <button type="button" data-nav="tv" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer">TV Series</button>
+          <button type="button" data-nav="anime" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer">Anime</button>
+          <button type="button" data-nav="watchlist" class="nav-link px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+            <span>Watchlist</span>
+            <span id="nav-watchlist-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-accent/20 text-accent">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right Controls: Search Trigger + Server Switcher -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          id="header-search-btn"
+          class="flex items-center justify-between gap-3 w-36 sm:w-56 px-3.5 py-2 rounded-lg bg-[#141418] border border-white/10 hover:border-accent/50 text-zinc-400 hover:text-zinc-200 text-xs sm:text-sm transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2 truncate">
+            <svg class="w-4 h-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+            </svg>
+            <span class="truncate">Search library...</span>
+          </span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded bg-white/5 border border-white/10 text-zinc-400">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          id="header-server-btn"
+          title="Click to switch Vidora streaming server"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg bg-accent/15 border border-accent/40 hover:bg-accent/25 text-accent text-xs font-semibold transition-colors cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span id="header-server-label" class="hidden sm:inline">vidora.ac</span>
+          <span class="sm:hidden">Server</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Compact Sub-Nav -->
+    <div class="md:hidden flex items-center gap-1.5 px-4 py-2 bg-[#09090B] border-t border-white/[0.06] overflow-x-auto no-scrollbar">
+      <button type="button" data-nav="home" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">Home</button>
+      <button type="button" data-nav="bollywood" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">Bollywood</button>
+      <button type="button" data-nav="movies" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">Movies</button>
+      <button type="button" data-nav="tv" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">TV Series</button>
+      <button type="button" data-nav="anime" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">Anime</button>
+      <button type="button" data-nav="watchlist" class="nav-link shrink-0 px-3 py-1.5 rounded-md text-xs font-medium">Watchlist</button>
+    </div>
+  </header>
+
+  <!-- Main App Viewport -->
+  <main id="app-viewport" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 md:pt-8 min-h-[calc(100vh-4rem)]"></main>
+
+  <!-- Minimal Toast Feedback -->
+  <div id="app-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    /**
+     * PRASHANT TV — Clean Minimal Streaming Application
+     * Architecture:
+     * - Zero overlays on top of the Vidora video player (full native Quality, CC, Audio, Seek & Fullscreen)
+     * - Live TMDB v3 discovery (Recommended Indian/Bollywood, Trending, Movies, TV, Search & Real Episode Stills)
+     * - Live Jikan v4 Anime integration (MAL IDs mapped to Vidora /anime/{malId}/{ep}/{sub|dub})
+     * - LocalStorage watch history, continue watching progress sync via Vidora postMessage, and watchlist
+     */
+    (function () {
+      'use strict';
+
+      /* ==================== CONSTANTS & ENDPOINTS ==================== */
+
+      const TMDB_API_KEY = '4f298a53e552283bee957836a529baec';
+      const TMDB_BASE = 'https://api.themoviedb.org/3';
+      const TMDB_IMG_POSTER = 'https://image.tmdb.org/t/p/w342';
+      const TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/w780';
+      const TMDB_IMG_STILL = 'https://image.tmdb.org/t/p/w500';
+      const JIKAN_BASE = 'https://api.jikan.moe/v4';
+
+      const VIDORA_SERVERS = ['vidora.ac', 'vidora.su', 'vidora.stream'];
+
+      const STORAGE_KEYS = {
+        SERVER: 'prashant_tv_server_v3',
+        WATCHLIST: 'prashant_tv_watchlist_v3',
+        PROGRESS: 'prashant_tv_progress_v3',
+      };
+
+      const FALLBACK_POSTER =
+        'data:image/svg+xml;charset=UTF-8,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="342" height="513" fill="#141418"/><text x="50%" y="50%" fill="#71717A" font-family="sans-serif" font-size="16" font-weight="600" text-anchor="middle">PRASHANT TV</text></svg>'
+        );
+
+      const FALLBACK_STILL =
+        'data:image/svg+xml;charset=UTF-8,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><rect width="480" height="270" fill="#141418"/><text x="50%" y="50%" fill="#71717A" font-family="sans-serif" font-size="16" font-weight="600" text-anchor="middle">EPISODE PREVIEW</text></svg>'
+        );
+
+      /* Dynamic title-branded SVG fallback so posters never break even if an ISP blocks TMDB images */
+      window.__ptvImgErr = function (img) {
+        if (!img || img.dataset.fbApplied) return;
+        img.dataset.fbApplied = '1';
+        const title = (img.dataset.fbTitle || 'PRASHANT TV').slice(0, 32);
+        const meta = [img.dataset.fbType ? img.dataset.fbType.toUpperCase() : '', img.dataset.fbYear || '']
+          .filter(Boolean)
+          .join(' • ');
+        const isStill = img.dataset.fbKind === 'still';
+        const w = isStill ? 480 : 342;
+        const h = isStill ? 270 : 513;
+        const esc = (s) =>
+          String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1C1C24"/>
+              <stop offset="100%" stop-color="#0B0B0F"/>
+            </linearGradient>
+          </defs>
+          <rect width="${w}" height="${h}" fill="url(#g)"/>
+          <rect x="0" y="0" width="${w}" height="4" fill="#E50914"/>
+          <text x="50%" y="${isStill ? '48%' : '46%'}" fill="#FAFAFA" font-family="Inter,system-ui,sans-serif" font-size="${isStill ? 20 : 17}" font-weight="700" text-anchor="middle">${esc(title)}</text>
+          <text x="50%" y="${isStill ? '60%' : '54%'}" fill="#E50914" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" text-anchor="middle">${esc(meta || 'PRASHANT TV')}</text>
+        </svg>`;
+        img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      };
+
+      /* Curated Instant Catalog (Bollywood, Indian Series, Hollywood, TV & Anime) for 0ms Home Render */
+      const FALLBACK_CATALOG = [
+        {
+          id: 'tv-101352',
+          tmdbId: 101352,
+          mediaType: 'tv',
+          region: 'IN',
+          title: 'Panchayat',
+          year: '2020',
+          rating: '8.4',
+          overview:
+            'A comedy-drama capturing the journey of an engineering graduate who joins as secretary of a panchayat office in a remote village of Uttar Pradesh.',
+          posterUrl: `${TMDB_IMG_POSTER}/4lV6uE14m9045G7p1xM8S5g6X7W.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/8o4k2v8x0n2V4iV3H4x5L9v2q1S.jpg`,
+        },
+        {
+          id: 'tv-89113',
+          tmdbId: 89113,
+          mediaType: 'tv',
+          region: 'IN',
+          title: 'Kota Factory',
+          year: '2019',
+          rating: '8.2',
+          overview:
+            'Dedicated to Shrimati SL Loney ji, Shri Irodov ji and Maanniya HC Verma ji, Kota Factory follows Vaibhav as he navigates IIT coaching in Kota.',
+          posterUrl: `${TMDB_IMG_POSTER}/d2V5M3J8z8h3b4d2z6Y8J2r3m2Q.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/z3c2v6X4j7R9x5K6n2M8p4L1q0W.jpg`,
+        },
+        {
+          id: 'tv-93352',
+          tmdbId: 93352,
+          mediaType: 'tv',
+          region: 'IN',
+          title: 'The Family Man',
+          year: '2019',
+          rating: '8.1',
+          overview:
+            'A working man from the National Investigation Agency tries to protect the nation from terrorism while keeping his family safe from the impact of his secretive job.',
+          posterUrl: `${TMDB_IMG_POSTER}/tJ28A88b5E0wS854wJ4F1qM4N2v.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/9x4m6v8N2p4K7L1q5R8t3W6y9B2.jpg`,
+        },
+        {
+          id: 'tv-84105',
+          tmdbId: 84105,
+          mediaType: 'tv',
+          region: 'IN',
+          title: 'Mirzapur',
+          year: '2018',
+          rating: '8.0',
+          overview:
+            'A shocking incident at a wedding procession ignites a series of events entangling the lives of two families in the lawless city of Mirzapur.',
+          posterUrl: `${TMDB_IMG_POSTER}/p0qM8hhlMA5Y9hK4J3rE8V9f6K7.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/8b4v6N2m5K7L1q3R8t9W2y4B6C8.jpg`,
+        },
+        {
+          id: 'tv-79744',
+          tmdbId: 79744,
+          mediaType: 'tv',
+          region: 'IN',
+          title: 'Sacred Games',
+          year: '2018',
+          rating: '8.1',
+          overview:
+            'A link in their pasts leads an honest cop to a fugitive gang boss, whose cryptic warning spurs the officer on a quest to save Mumbai from cataclysm.',
+          posterUrl: `${TMDB_IMG_POSTER}/m3T3C2Y5x8D5t7N4W3y6P2x9V1L.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/m3T3C2Y5x8D5t7N4W3y6P2x9V1L.jpg`,
+        },
+        {
+          id: 'movie-538858',
+          tmdbId: 538858,
+          mediaType: 'movie',
+          region: 'IN',
+          title: 'Tumbbad',
+          year: '2018',
+          rating: '7.8',
+          overview:
+            'A mythological story about a goddess who created the entire universe, and a family who builds a shrine for her firstborn cursed son in pursuit of endless gold.',
+          posterUrl: `${TMDB_IMG_POSTER}/6w2tY7m5Q4r6N8p1L2k9V3x5B4m.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/5m3k7N2p8R4v1L6q9T2w5X8y3B1.jpg`,
+        },
+        {
+          id: 'movie-256040',
+          tmdbId: 256040,
+          mediaType: 'movie',
+          region: 'IN',
+          title: 'Baahubali: The Beginning',
+          year: '2015',
+          rating: '7.6',
+          overview:
+            'The young Shivudu is left as a foundling in a small village by his mother. By the time he is grown up, it has become apparent that he possesses exceptional gifts.',
+          posterUrl: `${TMDB_IMG_POSTER}/9BAjt8nSSms62uOVYn1t3C3dVto.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/9BAjt8nSSms62uOVYn1t3C3dVto.jpg`,
+        },
+        {
+          id: 'movie-20453',
+          tmdbId: 20453,
+          mediaType: 'movie',
+          region: 'IN',
+          title: '3 Idiots',
+          year: '2009',
+          rating: '8.0',
+          overview:
+            'In college, Farhan and Raju form a great bond with Rancho due to his refreshing outlook. Years later, a bet gives them a chance to look for their long-lost friend.',
+          posterUrl: `${TMDB_IMG_POSTER}/66A9MqXOyVFCssoloscw79z8Tew.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/u7kuUaySqXBVAtqEl9vkTkAzHV9.jpg`,
+        },
+        {
+          id: 'movie-579974',
+          tmdbId: 579974,
+          mediaType: 'movie',
+          region: 'IN',
+          title: 'RRR',
+          year: '2022',
+          rating: '7.8',
+          overview:
+            'A fearless revolutionary and an officer in the British force, who once shared a deep bond, decide to join forces and chart out an inspirational path of freedom.',
+          posterUrl: `${TMDB_IMG_POSTER}/nEufeZlyAOLqO2brrs0yeF1lgXO.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/i0Y0wP8H6SRgjr6QmuwbtQbS24D.jpg`,
+        },
+        {
+          id: 'movie-127501',
+          tmdbId: 127501,
+          mediaType: 'movie',
+          region: 'IN',
+          title: 'Barfi!',
+          year: '2012',
+          rating: '7.6',
+          overview:
+            'Three young people learn that love can neither be defined nor contained by society norms of normal and abnormal.',
+          posterUrl: `${TMDB_IMG_POSTER}/8lB9v7J4r2K6N1p5Q8t3W2y9M4x.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/8lB9v7J4r2K6N1p5Q8t3W2y9M4x.jpg`,
+        },
+        {
+          id: 'movie-693134',
+          tmdbId: 693134,
+          mediaType: 'movie',
+          title: 'Dune: Part Two',
+          year: '2024',
+          rating: '8.2',
+          overview:
+            'Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family.',
+          posterUrl: `${TMDB_IMG_POSTER}/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg`,
+        },
+        {
+          id: 'movie-157336',
+          tmdbId: 157336,
+          mediaType: 'movie',
+          title: 'Interstellar',
+          year: '2014',
+          rating: '8.4',
+          overview:
+            'The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel.',
+          posterUrl: `${TMDB_IMG_POSTER}/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg`,
+        },
+        {
+          id: 'movie-155',
+          tmdbId: 155,
+          mediaType: 'movie',
+          title: 'The Dark Knight',
+          year: '2008',
+          rating: '8.5',
+          overview:
+            'Batman raises the stakes in his war on crime. With the help of Lt. Jim Gordon and District Attorney Harvey Dent, Batman sets out to dismantle the remaining criminal organizations.',
+          posterUrl: `${TMDB_IMG_POSTER}/qJ2tW6WMUDux911r6m7haRef0WH.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/hkBaDkMWbLaf8B1lsWsKX7Ew3Xq.jpg`,
+        },
+        {
+          id: 'movie-27205',
+          tmdbId: 27205,
+          mediaType: 'movie',
+          title: 'Inception',
+          year: '2010',
+          rating: '8.4',
+          overview:
+            'Cobb, a skilled thief who commits corporate espionage by infiltrating the subconscious of his targets, is offered a chance to regain his old life.',
+          posterUrl: `${TMDB_IMG_POSTER}/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg`,
+        },
+        {
+          id: 'movie-872585',
+          tmdbId: 872585,
+          mediaType: 'movie',
+          title: 'Oppenheimer',
+          year: '2023',
+          rating: '8.1',
+          overview:
+            'The story of J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.',
+          posterUrl: `${TMDB_IMG_POSTER}/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg`,
+        },
+        {
+          id: 'movie-569094',
+          tmdbId: 569094,
+          mediaType: 'movie',
+          title: 'Spider-Man: Across the Spider-Verse',
+          year: '2023',
+          rating: '8.4',
+          overview:
+            'After reuniting with Gwen Stacy, Brooklyn’s full-time, friendly neighborhood Spider-Man is catapulted across the Multiverse.',
+          posterUrl: `${TMDB_IMG_POSTER}/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg`,
+        },
+        {
+          id: 'tv-1396',
+          tmdbId: 1396,
+          mediaType: 'tv',
+          title: 'Breaking Bad',
+          year: '2008',
+          rating: '8.9',
+          overview:
+            'Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and turns to manufacturing methamphetamine to secure his family future.',
+          posterUrl: `${TMDB_IMG_POSTER}/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/9faGSFi5jam6pDWGNd0p8JcJgXQ.jpg`,
+        },
+        {
+          id: 'tv-66732',
+          tmdbId: 66732,
+          mediaType: 'tv',
+          title: 'Stranger Things',
+          year: '2016',
+          rating: '8.6',
+          overview:
+            'When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces, and one strange little girl.',
+          posterUrl: `${TMDB_IMG_POSTER}/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/56v2KjBlU4XaOv9rVYEQypROD7P.jpg`,
+        },
+        {
+          id: 'tv-1399',
+          tmdbId: 1399,
+          mediaType: 'tv',
+          title: 'Game of Thrones',
+          year: '2011',
+          rating: '8.5',
+          overview:
+            'Seven noble families fight for control of the mythical land of Westeros. Friction between the houses leads to full-scale war.',
+          posterUrl: `${TMDB_IMG_POSTER}/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg`,
+        },
+        {
+          id: 'tv-71446',
+          tmdbId: 71446,
+          mediaType: 'tv',
+          title: 'Money Heist',
+          year: '2017',
+          rating: '8.2',
+          overview:
+            'To carry out the biggest heist in history, a mysterious man called The Professor recruits a band of eight robbers who have a single characteristic: none of them has anything to lose.',
+          posterUrl: `${TMDB_IMG_POSTER}/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/gFZriCkpJYsApPZEF3jhxL4yLzG.jpg`,
+        },
+        {
+          id: 'tv-76479',
+          tmdbId: 76479,
+          mediaType: 'tv',
+          title: 'The Boys',
+          year: '2019',
+          rating: '8.5',
+          overview:
+            'A group of vigilantes known informally as The Boys set out to take down corrupt superheroes with no more than blue-collar grit and a willingness to fight dirty.',
+          posterUrl: `${TMDB_IMG_POSTER}/2zmTngn1tYC1AvfnrFLhxeD82hz.jpg`,
+          backdropUrl: `${TMDB_IMG_BACKDROP}/7cqKGQMnNabzOpi7qaIgZvQ7NGV.jpg`,
+        },
+        {
+          id: 'anime-52299',
+          malId: 52299,
+          mediaType: 'anime',
+          title: 'Solo Leveling',
+          year: '2024',
+          rating: '8.3',
+          episodesCount: 12,
+          overview:
+            'In a world where hunters must battle deadly monsters, notoriously weak hunter Sung Jinwoo unlocks a mysterious System that allows him to level up endlessly.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/1926/140799l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/1926/140799l.jpg',
+        },
+        {
+          id: 'anime-16498',
+          malId: 16498,
+          mediaType: 'anime',
+          title: 'Attack on Titan',
+          year: '2013',
+          rating: '8.6',
+          episodesCount: 25,
+          overview:
+            'Centuries ago, mankind was slaughtered to near extinction by monstrous humanoid creatures called Titans, forcing humans to hide behind enormous concentric walls.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg',
+        },
+        {
+          id: 'anime-40748',
+          malId: 40748,
+          mediaType: 'anime',
+          title: 'Jujutsu Kaisen',
+          year: '2020',
+          rating: '8.6',
+          episodesCount: 24,
+          overview:
+            'Idly indulging in baseless paranormal activities with the Occult Club, high schooler Yuuji Itadori swallows a cursed talisman—the finger of a demon.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg',
+        },
+        {
+          id: 'anime-21',
+          malId: 21,
+          mediaType: 'anime',
+          title: 'One Piece',
+          year: '1999',
+          rating: '8.7',
+          episodesCount: 60,
+          overview:
+            'Barely surviving in a barrel after passing through a terrible whirlpool at sea, carefree Monkey D. Luffy sets sail to find the legendary One Piece treasure.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/1244/138851l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/1244/138851l.jpg',
+        },
+        {
+          id: 'anime-38000',
+          malId: 38000,
+          mediaType: 'anime',
+          title: 'Demon Slayer',
+          year: '2019',
+          rating: '8.5',
+          episodesCount: 26,
+          overview:
+            'Ever since the death of his father, Tanjirou Kamado has taken it upon himself to support his family. One fateful day, he returns home to find his family slaughtered by a demon.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg',
+        },
+        {
+          id: 'anime-1535',
+          malId: 1535,
+          mediaType: 'anime',
+          title: 'Death Note',
+          year: '2006',
+          rating: '8.6',
+          episodesCount: 37,
+          overview:
+            'Brutal murders, petty thefts, and senseless violence pollute the human world. Light Yagami discovers a mysterious notebook that can kill anyone whose name is written inside.',
+          posterUrl: 'https://cdn.myanimelist.net/images/anime/1079/138100l.jpg',
+          backdropUrl: 'https://cdn.myanimelist.net/images/anime/1079/138100l.jpg',
+        },
+      ];
+
+      /* ==================== STORAGE & STATE ==================== */
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {
+          /* Ignore quota or restricted storage errors */
+        }
+      }
+
+      const itemRegistry = new Map();
+
+      function registerItem(item) {
+        if (!item || !item.id) return item;
+        itemRegistry.set(item.id, item);
+        return item;
+      }
+
+      FALLBACK_CATALOG.forEach(registerItem);
+
+      const state = {
+        view: 'home',
+        previousView: 'home',
+        server: loadStorage(STORAGE_KEYS.SERVER, 'vidora.ac'),
+        watchlist: loadStorage(STORAGE_KEYS.WATCHLIST, []),
+        progress: loadStorage(STORAGE_KEYS.PROGRESS, {}),
+        homeLoaded: false,
+        homeLoading: false,
+        homeSections: {
+          recommended: FALLBACK_CATALOG.filter((x) => x.region === 'IN'),
+          trending: FALLBACK_CATALOG.slice(0, 14),
+          movies: FALLBACK_CATALOG.filter((x) => x.mediaType === 'movie'),
+          tv: FALLBACK_CATALOG.filter((x) => x.mediaType === 'tv'),
+          anime: FALLBACK_CATALOG.filter((x) => x.mediaType === 'anime'),
+        },
+        categoryType: 'movies',
+        categorySort: 'popular',
+        categoryPage: 1,
+        categoryLoading: false,
+        categoryItems: [],
+        searchQuery: '',
+        searchFilter: 'all',
+        searchLoading: false,
+        searchResults: [],
+        searchTimer: null,
+        activeWatch: {
+          item: null,
+          season: 1,
+          episode: 1,
+          audio: 'sub',
+          startAt: 0,
+          seasons: [],
+          episodesList: [],
+          episodesLoading: false,
+          details: null,
+          similar: [],
+        },
+      };
+
+      if (!VIDORA_SERVERS.includes(state.server)) {
+        state.server = VIDORA_SERVERS[0];
+      }
+
+      state.watchlist.forEach(registerItem);
+      Object.values(state.progress).forEach((entry) => {
+        if (entry && entry.item) registerItem(entry.item);
+      });
+
+      const dom = {
+        viewport: document.getElementById('app-viewport'),
+        toast: document.getElementById('app-toast'),
+        serverLabel: document.getElementById('header-server-label'),
+        watchlistBadge: document.getElementById('nav-watchlist-badge'),
+      };
+
+      /* ==================== HELPERS ==================== */
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!dom.toast) return;
+        dom.toast.innerHTML = `
+          <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#141418] border border-accent/40 text-xs font-semibold text-white shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span>${escapeHtml(msg)}</span>
+          </div>
+        `;
+        dom.toast.classList.remove('opacity-0');
+        dom.toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('opacity-100');
+          dom.toast.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      function updateHeaderBadges() {
+        if (dom.serverLabel) {
+          dom.serverLabel.textContent = state.server;
+        }
+        if (dom.watchlistBadge) {
+          const count = state.watchlist.length;
+          dom.watchlistBadge.textContent = String(count);
+          dom.watchlistBadge.classList.toggle('hidden', count === 0);
+        }
+        document.querySelectorAll('.nav-link').forEach((btn) => {
+          const nav = btn.dataset.nav;
+          const active = state.view === nav;
+          btn.className = btn.className
+            .replace(/\btext-white\b|\btext-zinc-400\b|\bbg-white\/10\b|\btext-accent\b/g, '')
+            .trim();
+          if (active) {
+            btn.classList.add('text-accent', 'bg-white/10');
+          } else {
+            btn.classList.add('text-zinc-400');
+          }
+        });
+      }
+
+      function isInWatchlist(itemId) {
+        return state.watchlist.some((w) => w.id === itemId);
+      }
+
+      function toggleWatchlist(item) {
+        if (!item) return;
+        const exists = isInWatchlist(item.id);
+        if (exists) {
+          state.watchlist = state.watchlist.filter((w) => w.id !== item.id);
+          showToast(`Removed "${item.title}" from Watchlist`);
+        } else {
+          state.watchlist = [item, ...state.watchlist.filter((w) => w.id !== item.id)];
+          showToast(`Saved "${item.title}" to Watchlist`);
+        }
+        saveStorage(STORAGE_KEYS.WATCHLIST, state.watchlist);
+        updateHeaderBadges();
+      }
+
+      function saveWatchProgress(item, season, episode, audio, currentTime, duration) {
+        if (!item || !item.id) return;
+        const existing = state.progress[item.id] || {};
+        const secs = typeof currentTime === 'number' && currentTime > 0 ? Math.floor(currentTime) : existing.time || 0;
+        const dur = typeof duration === 'number' && duration > 0 ? Math.floor(duration) : existing.duration || 0;
+        const percent = dur > 0 ? Math.min(98, Math.max(5, Math.round((secs / dur) * 100))) : existing.percent || 12;
+
+        state.progress[item.id] = {
+          item,
+          season: season || 1,
+          episode: episode || 1,
+          audio: audio || 'sub',
+          time: secs,
+          duration: dur,
+          percent,
+          updatedAt: Date.now(),
+        };
+        saveStorage(STORAGE_KEYS.PROGRESS, state.progress);
+      }
+
+      function getContinueWatchingList() {
+        return Object.values(state.progress)
+          .filter((entry) => entry && entry.item)
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+          .slice(0, 12);
+      }
+
+      /* ==================== API NORMALIZERS ==================== */
+
+      function normalizeTmdbItem(raw, forcedType) {
+        if (!raw || !raw.id) return null;
+        const mediaType = forcedType || (raw.media_type === 'tv' || raw.first_air_date ? 'tv' : 'movie');
+        if (mediaType !== 'movie' && mediaType !== 'tv') return null;
+
+        const title = raw.title || raw.name || raw.original_title || raw.original_name || 'Untitled';
+        const dateStr = raw.release_date || raw.first_air_date || '';
+        const year = dateStr ? dateStr.slice(0, 4) : '';
+        const rating = typeof raw.vote_average === 'number' ? raw.vote_average.toFixed(1) : '7.5';
+
+        return registerItem({
+          id: `${mediaType}-${raw.id}`,
+          tmdbId: raw.id,
+          mediaType,
+          title,
+          year,
+          rating,
+          overview: raw.overview || 'Stream in HD on Prashant TV.',
+          posterUrl: raw.poster_path ? `${TMDB_IMG_POSTER}${raw.poster_path}` : FALLBACK_POSTER,
+          backdropUrl: raw.backdrop_path
+            ? `${TMDB_IMG_BACKDROP}${raw.backdrop_path}`
+            : raw.poster_path
+              ? `${TMDB_IMG_POSTER}${raw.poster_path}`
+              : FALLBACK_STILL,
+        });
+      }
+
+      function normalizeJikanItem(raw) {
+        if (!raw || !raw.mal_id) return null;
+        const poster =
+          (raw.images && raw.images.jpg && (raw.images.jpg.large_image_url || raw.images.jpg.image_url)) ||
+          FALLBACK_POSTER;
+        return registerItem({
+          id: `anime-${raw.mal_id}`,
+          malId: raw.mal_id,
+          mediaType: 'anime',
+          title: raw.title_english || raw.title || 'Untitled Anime',
+          year: raw.year ? String(raw.year) : raw.aired?.from ? String(raw.aired.from).slice(0, 4) : '',
+          rating: typeof raw.score === 'number' ? raw.score.toFixed(1) : '8.0',
+          episodesCount: raw.episodes || 12,
+          overview: raw.synopsis || 'Stream subbed or dubbed anime in HD on Prashant TV.',
+          posterUrl: poster,
+          backdropUrl:
+            (raw.trailer && raw.trailer.images && raw.trailer.images.maximum_image_url) || poster,
+        });
+      }
+
+      async function fetchJsonSafe(url, timeoutMs = 4500) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (err) {
+          return null;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      let tmdbDirectBlocked = false;
+
+      async function tmdbFetch(path, params = {}) {
+        const qs = new URLSearchParams({ api_key: TMDB_API_KEY, language: 'en-US', ...params });
+        const targetUrl = `${TMDB_BASE}${path}?${qs.toString()}`;
+
+        /* Try direct TMDB first unless previously detected as blocked by ISP */
+        if (!tmdbDirectBlocked) {
+          const direct = await fetchJsonSafe(targetUrl, 3800);
+          if (direct) return direct;
+          tmdbDirectBlocked = true;
+        }
+
+        /* Automatic fallback proxy if ISP (e.g., India Excitel/Jio/Airtel) blocks api.themoviedb.org */
+        const proxied = await fetchJsonSafe(
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          5000
+        );
+        return proxied || null;
+      }
+
+      /* ==================== VIDORA EMBED URL BUILDER ==================== */
+
+      function buildVidoraUrl(watchObj) {
+        const item = watchObj.item;
+        const host = state.server || 'vidora.ac';
+        let path = '';
+
+        if (item.mediaType === 'tv') {
+          path = `/tv/${encodeURIComponent(item.tmdbId)}/${encodeURIComponent(watchObj.season || 1)}/${encodeURIComponent(watchObj.episode || 1)}`;
+        } else if (item.mediaType === 'anime') {
+          path = `/anime/${encodeURIComponent(item.malId)}/${encodeURIComponent(watchObj.episode || 1)}/${encodeURIComponent(watchObj.audio || 'sub')}`;
+        } else {
+          path = `/movie/${encodeURIComponent(item.tmdbId)}`;
+        }
+
+        const params = new URLSearchParams();
+        params.set('colour', 'E50914');
+        params.set('primaryColor', 'E50914');
+        params.set('autoplay', 'true');
+        params.set('autonextepisode', 'true');
+        params.set('nextbutton', 'true');
+        if (item.mediaType === 'anime') {
+          params.set('fallback', 'true');
+        }
+        if (watchObj.startAt && watchObj.startAt > 15) {
+          params.set('startAt', String(Math.floor(watchObj.startAt)));
+        }
+
+        return `https://${host}${path}?${params.toString()}`;
+      }
+
+      /* ==================== DATA LOADERS ==================== */
+
+      async function loadHomeData() {
+        if (state.homeLoaded || state.homeLoading) return;
+        state.homeLoading = true;
+
+        /* Fetch live catalog updates in background without blocking the pre-seeded Home screen */
+        const [indianTvRes, indianMoviesRes, trendingRes, popMoviesRes, popTvRes, animeRes] =
+          await Promise.all([
+            tmdbFetch('/discover/tv', {
+              with_origin_country: 'IN',
+              sort_by: 'popularity.desc',
+              'vote_count.gte': '20',
+            }),
+            tmdbFetch('/discover/movie', {
+              with_origin_country: 'IN',
+              with_original_language: 'hi',
+              sort_by: 'popularity.desc',
+              'vote_count.gte': '50',
+            }),
+            tmdbFetch('/trending/all/week'),
+            tmdbFetch('/movie/popular'),
+            tmdbFetch('/tv/popular'),
+            fetchJsonSafe(`${JIKAN_BASE}/top/anime?filter=bypopularity&limit=16`, 4500),
+          ]);
+
+        const indianTv = (indianTvRes?.results || []).map((r) => normalizeTmdbItem(r, 'tv')).filter(Boolean);
+        const indianMovies = (indianMoviesRes?.results || []).map((r) => normalizeTmdbItem(r, 'movie')).filter(Boolean);
+        const mergedRecommended = [];
+        const seenRec = new Set();
+        for (let i = 0; i < Math.max(indianTv.length, indianMovies.length); i++) {
+          if (indianTv[i] && !seenRec.has(indianTv[i].id)) {
+            seenRec.add(indianTv[i].id);
+            mergedRecommended.push(indianTv[i]);
+          }
+          if (indianMovies[i] && !seenRec.has(indianMovies[i].id)) {
+            seenRec.add(indianMovies[i].id);
+            mergedRecommended.push(indianMovies[i]);
+          }
+        }
+
+        const trending = (trendingRes?.results || [])
+          .filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
+          .map((r) => normalizeTmdbItem(r))
+          .filter(Boolean);
+
+        const movies = (popMoviesRes?.results || []).map((r) => normalizeTmdbItem(r, 'movie')).filter(Boolean);
+        const tv = (popTvRes?.results || []).map((r) => normalizeTmdbItem(r, 'tv')).filter(Boolean);
+        const anime = (animeRes?.data || []).map(normalizeJikanItem).filter(Boolean);
+
+        if (mergedRecommended.length > 0) state.homeSections.recommended = mergedRecommended;
+        if (trending.length > 0) state.homeSections.trending = trending;
+        if (movies.length > 0) state.homeSections.movies = movies;
+        if (tv.length > 0) state.homeSections.tv = tv;
+        if (anime.length > 0) state.homeSections.anime = anime;
+
+        state.homeLoading = false;
+        state.homeLoaded = true;
+        if (state.view === 'home') {
+          renderView();
+        }
+      }
+
+      async function loadCategoryData(category, sort, page, append) {
+        state.categoryType = category;
+        state.categorySort = sort;
+        state.categoryPage = page;
+        state.categoryLoading = true;
+        if (!append) {
+          state.categoryItems = [];
+        }
+        renderView();
+
+        let fetched = [];
+        if (category === 'bollywood') {
+          const sortBy = sort === 'top_rated' ? 'vote_average.desc' : 'popularity.desc';
+          const res = await tmdbFetch('/discover/movie', {
+            with_origin_country: 'IN',
+            with_original_language: 'hi',
+            sort_by: sortBy,
+            'vote_count.gte': sort === 'top_rated' ? '150' : '30',
+            page: String(page),
+          });
+          fetched = (res?.results || []).map((r) => normalizeTmdbItem(r, 'movie')).filter(Boolean);
+        } else if (category === 'movies') {
+          const endpoint = sort === 'top_rated' ? '/movie/top_rated' : '/movie/popular';
+          const res = await tmdbFetch(endpoint, { page: String(page) });
+          fetched = (res?.results || []).map((r) => normalizeTmdbItem(r, 'movie')).filter(Boolean);
+        } else if (category === 'tv') {
+          const endpoint = sort === 'top_rated' ? '/tv/top_rated' : '/tv/popular';
+          const res = await tmdbFetch(endpoint, { page: String(page) });
+          fetched = (res?.results || []).map((r) => normalizeTmdbItem(r, 'tv')).filter(Boolean);
+        } else if (category === 'anime') {
+          const filter = sort === 'top_rated' ? '' : '&filter=bypopularity';
+          const res = await fetchJsonSafe(`${JIKAN_BASE}/top/anime?page=${page}&limit=24${filter}`);
+          fetched = (res?.data || []).map(normalizeJikanItem).filter(Boolean);
+        }
+
+        if (fetched.length === 0 && !append) {
+          fetched = FALLBACK_CATALOG.filter((item) => {
+            if (category === 'anime') return item.mediaType === 'anime';
+            if (category === 'tv') return item.mediaType === 'tv';
+            if (category === 'bollywood') return item.region === 'IN';
+            return item.mediaType === 'movie';
+          });
+        }
+
+        const existingIds = new Set(state.categoryItems.map((i) => i.id));
+        const uniqueNew = fetched.filter((i) => !existingIds.has(i.id));
+        state.categoryItems = append ? [...state.categoryItems, ...uniqueNew] : fetched;
+        state.categoryLoading = false;
+
+        if (state.view === category) {
+          renderView();
+        }
+      }
+
+      async function performLiveSearch(query) {
+        const trimmed = (query || '').trim();
+        state.searchQuery = query;
+
+        if (!trimmed) {
+          state.searchResults = [];
+          state.searchLoading = false;
+          updateSearchResultsDom();
+          return;
+        }
+
+        const lower = trimmed.toLowerCase();
+        const localMatches = Array.from(itemRegistry.values()).filter((it) =>
+          (it.title || '').toLowerCase().includes(lower)
+        );
+        state.searchResults = localMatches;
+        state.searchLoading = true;
+        updateSearchResultsDom();
+
+        const [tmdbRes, jikanRes] = await Promise.all([
+          tmdbFetch('/search/multi', { query: trimmed, include_adult: 'false' }),
+          fetchJsonSafe(`${JIKAN_BASE}/anime?q=${encodeURIComponent(trimmed)}&limit=10`),
+        ]);
+
+        if (state.searchQuery.trim() !== trimmed) return;
+
+        const tmdbItems = (tmdbRes?.results || [])
+          .filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
+          .map((r) => normalizeTmdbItem(r))
+          .filter(Boolean);
+        const animeItems = (jikanRes?.data || []).map(normalizeJikanItem).filter(Boolean);
+
+        const merged = [];
+        const seen = new Set();
+        [...tmdbItems, ...animeItems, ...localMatches].forEach((item) => {
+          if (item && !seen.has(item.id)) {
+            seen.add(item.id);
+            merged.push(item);
+          }
+        });
+
+        /* Prioritize exact or prefix title matches at the top */
+        merged.sort((a, b) => {
+          const at = (a.title || '').toLowerCase();
+          const bt = (b.title || '').toLowerCase();
+          const aExact = at === lower ? 2 : at.startsWith(lower) ? 1 : 0;
+          const bExact = bt === lower ? 2 : bt.startsWith(lower) ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+          return parseFloat(b.rating || '0') - parseFloat(a.rating || '0');
+        });
+
+        state.searchResults = merged;
+        state.searchLoading = false;
+        updateSearchResultsDom();
+      }
+
+      /* ==================== WATCH DETAILS & REAL EPISODES ==================== */
+
+      async function loadWatchMetadata(item, requestedSeason) {
+        const w = state.activeWatch;
+        w.details = null;
+        w.similar = [];
+
+        if (item.mediaType === 'tv') {
+          w.episodesLoading = true;
+          renderWatchEpisodesDom();
+          renderWatchDetailsDom();
+
+          const [tvDetails, similarRes] = await Promise.all([
+            tmdbFetch(`/tv/${item.tmdbId}`),
+            tmdbFetch(`/tv/${item.tmdbId}/recommendations`),
+          ]);
+
+          if (!state.activeWatch.item || state.activeWatch.item.id !== item.id) return;
+
+          w.details = tvDetails || null;
+          w.similar = (similarRes?.results || [])
+            .map((r) => normalizeTmdbItem(r, 'tv'))
+            .filter(Boolean)
+            .slice(0, 12);
+
+          const validSeasons = (tvDetails?.seasons || []).filter((s) => s.season_number >= 1);
+          w.seasons =
+            validSeasons.length > 0
+              ? validSeasons
+              : [{ season_number: 1, name: 'Season 1', episode_count: 10 }];
+
+          const seasonNum =
+            requestedSeason && w.seasons.some((s) => s.season_number === requestedSeason)
+              ? requestedSeason
+              : w.seasons[0].season_number;
+          w.season = seasonNum;
+
+          renderWatchDetailsDom();
+          await loadTvSeasonEpisodes(item.tmdbId, seasonNum);
+        } else if (item.mediaType === 'anime') {
+          w.episodesLoading = true;
+          renderWatchEpisodesDom();
+          renderWatchDetailsDom();
+
+          const [epRes, animeFullRes] = await Promise.all([
+            fetchJsonSafe(`${JIKAN_BASE}/anime/${item.malId}/episodes`),
+            fetchJsonSafe(`${JIKAN_BASE}/anime/${item.malId}`),
+          ]);
+
+          if (!state.activeWatch.item || state.activeWatch.item.id !== item.id) return;
+
+          const detailData = animeFullRes?.data || null;
+          if (detailData) {
+            w.details = {
+              overview: detailData.synopsis || item.overview,
+              genres: (detailData.genres || []).map((g) => ({ name: g.name })),
+              runtimeText: detailData.duration || '',
+            };
+          }
+
+          const rawEps = epRes?.data || [];
+          const count = rawEps.length > 0 ? rawEps.length : detailData?.episodes || item.episodesCount || 12;
+
+          w.episodesList =
+            rawEps.length > 0
+              ? rawEps.map((ep, idx) => ({
+                  episode_number: ep.mal_id || idx + 1,
+                  name: ep.title || `Episode ${idx + 1}`,
+                  overview: ep.aired ? `Aired ${String(ep.aired).slice(0, 10)}` : 'Stream in HD on Prashant TV.',
+                  still_path: null,
+                  customThumb: item.backdropUrl || item.posterUrl,
+                  runtime: 24,
+                }))
+              : Array.from({ length: Math.min(count, 60) }, (_, idx) => ({
+                  episode_number: idx + 1,
+                  name: `Episode ${idx + 1}`,
+                  overview: 'Stream subbed or dubbed in HD on Prashant TV.',
+                  still_path: null,
+                  customThumb: item.backdropUrl || item.posterUrl,
+                  runtime: 24,
+                }));
+
+          w.episodesLoading = false;
+          renderWatchEpisodesDom();
+          renderWatchDetailsDom();
+        } else {
+          renderWatchDetailsDom();
+          const [movieDetails, similarRes] = await Promise.all([
+            tmdbFetch(`/movie/${item.tmdbId}`),
+            tmdbFetch(`/movie/${item.tmdbId}/recommendations`),
+          ]);
+
+          if (!state.activeWatch.item || state.activeWatch.item.id !== item.id) return;
+
+          w.details = movieDetails || null;
+          w.similar = (similarRes?.results || [])
+            .map((r) => normalizeTmdbItem(r, 'movie'))
+            .filter(Boolean)
+            .slice(0, 12);
+          renderWatchDetailsDom();
+        }
+      }
+
+      async function loadTvSeasonEpisodes(tmdbId, seasonNumber) {
+        const w = state.activeWatch;
+        w.season = seasonNumber;
+        w.episodesLoading = true;
+        renderWatchEpisodesDom();
+
+        const seasonData = await tmdbFetch(`/tv/${tmdbId}/season/${seasonNumber}`);
+        if (!state.activeWatch.item || state.activeWatch.item.tmdbId !== tmdbId) return;
+
+        const eps = seasonData?.episodes || [];
+        if (eps.length > 0) {
+          w.episodesList = eps;
+        } else {
+          const fallbackCount =
+            (w.seasons.find((s) => s.season_number === seasonNumber)?.episode_count) || 8;
+          w.episodesList = Array.from({ length: Math.min(fallbackCount, 24) }, (_, idx) => ({
+            episode_number: idx + 1,
+            name: `Episode ${idx + 1}`,
+            overview: 'Stream this episode in HD on Prashant TV.',
+            still_path: null,
+            runtime: null,
+          }));
+        }
+
+        w.episodesLoading = false;
+        renderWatchEpisodesDom();
+        updateWatchSubtitleLabel();
+      }
+
+      function updateWatchSubtitleLabel() {
+        const label = document.getElementById('watch-subtitle-label');
+        const w = state.activeWatch;
+        if (!label || !w.item) return;
+
+        const epObj = w.episodesList.find((e) => e.episode_number === w.episode);
+        const text =
+          w.item.mediaType === 'tv'
+            ? `S${w.season} E${w.episode}${epObj?.name ? ` · ${epObj.name}` : ''}`
+            : w.item.mediaType === 'anime'
+              ? `Episode ${w.episode} · ${w.audio.toUpperCase()}`
+              : `${w.item.year || ''} · Feature Film`;
+        label.textContent = text;
+      }
+
+      function reloadPlayerIframe() {
+        const iframe = document.getElementById('vidora-watch-iframe');
+        if (!iframe || !state.activeWatch.item) return;
+        iframe.src = buildVidoraUrl(state.activeWatch);
+      }
+
+      /* ==================== UI CARD & SECTION RENDERERS ==================== */
+
+      function renderPosterCard(item, progressEntry = null) {
+        if (!item) return '';
+        registerItem(item);
+
+        let badgeLabel = '';
+        if (progressEntry) {
+          if (item.mediaType === 'tv') {
+            badgeLabel = `S${progressEntry.season} E${progressEntry.episode}`;
+          } else if (item.mediaType === 'anime') {
+            badgeLabel = `EP ${progressEntry.episode}`;
+          } else {
+            badgeLabel = 'Resume';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            data-open-watch="${escapeHtml(item.id)}"
+            class="poster-card group shrink-0 w-[150px] sm:w-[168px] md:w-[178px] text-left flex flex-col cursor-pointer"
+          >
+            <div class="poster-frame relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-surface border border-white/[0.08] transition-colors">
+              <img
+                src="${item.posterUrl || FALLBACK_POSTER}"
+                data-fb-title="${escapeHtml(item.title)}"
+                data-fb-year="${escapeHtml(item.year || '')}"
+                data-fb-type="${escapeHtml(item.mediaType || '')}"
+                onerror="window.__ptvImgErr(this)"
+                alt="${escapeHtml(item.title)}"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+              />
+
+              <!-- Top-left Red Rating Pill -->
+              <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#09090B]/85 border border-white/10 text-[11px] font-bold text-accent">
+                ${escapeHtml(item.rating || '7.5')}
+              </span>
+
+              ${
+                badgeLabel
+                  ? `<span class="absolute bottom-2.5 left-2 px-2 py-0.5 rounded bg-[#09090B]/90 border border-accent/40 text-[10px] font-bold text-accent">${escapeHtml(badgeLabel)}</span>`
+                  : ''
+              }
+
+              ${
+                progressEntry
+                  ? `<div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20"><div class="h-full bg-accent" style="width:${progressEntry.percent || 10}%"></div></div>`
+                  : ''
+              }
+
+              <!-- Subtle Red Center Play Overlay on Hover/Focus -->
+              <div class="play-overlay absolute inset-0 bg-[#09090B]/45 flex items-center justify-center">
+                <span class="w-10 h-10 rounded-full bg-[#09090B]/85 border border-accent/80 flex items-center justify-center text-accent">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-2 flex items-baseline justify-between gap-2 px-0.5 w-full">
+              <span class="text-[13px] font-semibold text-zinc-100 truncate group-hover:text-accent transition-colors">${escapeHtml(item.title)}</span>
+              <span class="text-[11px] font-medium text-zinc-500 shrink-0">${escapeHtml(item.year || '')}</span>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderCarouselSection({ id, title, subtitle, items, exploreNav = null, isProgress = false }) {
+        if (!items || items.length === 0) return '';
+        return `
+          <section class="relative mb-10">
+            <div class="flex items-end justify-between gap-4 mb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">${escapeHtml(title)}</h2>
+                ${subtitle ? `<p class="text-xs sm:text-[13px] text-zinc-400 mt-0.5">${escapeHtml(subtitle)}</p>` : ''}
+              </div>
+              ${
+                exploreNav
+                  ? `<button type="button" data-nav="${escapeHtml(exploreNav)}" class="text-xs sm:text-sm font-semibold text-accent hover:text-accent-light flex items-center gap-1 shrink-0 cursor-pointer">
+                      <span>Explore all</span>
+                      <span aria-hidden="true">›</span>
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            <div class="relative group/row">
+              <button
+                type="button"
+                data-scroll-row="${escapeHtml(id)}"
+                data-scroll-dir="-1"
+                aria-label="Scroll left"
+                class="hidden sm:flex absolute left-0 top-[38%] -translate-y-1/2 -translate-x-2 z-20 w-9 h-9 rounded-full bg-[#121215]/95 border border-white/15 hover:border-accent text-white items-center justify-center opacity-0 group-hover/row:opacity-100 transition-opacity cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+
+              <div id="row-${escapeHtml(id)}" class="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+                ${
+                  isProgress
+                    ? items.map((entry) => renderPosterCard(entry.item, entry)).join('')
+                    : items.map((item) => renderPosterCard(item)).join('')
+                }
+              </div>
+
+              <button
+                type="button"
+                data-scroll-row="${escapeHtml(id)}"
+                data-scroll-dir="1"
+                aria-label="Scroll right"
+                class="hidden sm:flex absolute right-0 top-[38%] -translate-y-1/2 translate-x-2 z-20 w-9 h-9 rounded-full bg-[#121215]/95 border border-white/15 hover:border-accent text-white items-center justify-center opacity-0 group-hover/row:opacity-100 transition-opacity cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      /* ==================== PAGE VIEWS ==================== */
+
+      function renderHomeView() {
+        const continueList = getContinueWatchingList();
+        return `
+          <div>
+            ${
+              continueList.length > 0
+                ? renderCarouselSection({
+                    id: 'continue',
+                    title: 'Continue Watching',
+                    subtitle: 'Pick up right where you left off',
+                    items: continueList,
+                    isProgress: true,
+                  })
+                : ''
+            }
+            ${renderCarouselSection({
+              id: 'recommended',
+              title: 'Recommended For You',
+              subtitle: 'Indian hits & stories curated for your taste',
+              items: state.homeSections.recommended,
+              exploreNav: 'bollywood',
+            })}
+            ${renderCarouselSection({
+              id: 'trending',
+              title: 'Trending This Week',
+              subtitle: 'The most-watched movies & series right now',
+              items: state.homeSections.trending,
+              exploreNav: 'movies',
+            })}
+            ${renderCarouselSection({
+              id: 'popular-movies',
+              title: 'Popular Movies',
+              subtitle: 'Blockbusters & cinema favorites in HD',
+              items: state.homeSections.movies,
+              exploreNav: 'movies',
+            })}
+            ${renderCarouselSection({
+              id: 'popular-tv',
+              title: 'Popular TV Series',
+              subtitle: 'Binge-worthy seasons with full episode guides',
+              items: state.homeSections.tv,
+              exploreNav: 'tv',
+            })}
+            ${renderCarouselSection({
+              id: 'top-anime',
+              title: 'Top Anime',
+              subtitle: 'Subbed & Dubbed anime series',
+              items: state.homeSections.anime,
+              exploreNav: 'anime',
+            })}
+          </div>
+        `;
+      }
+
+      function renderCategoryView() {
+        const titles = {
+          bollywood: { heading: 'Bollywood & Indian Cinema', sub: 'Hindi blockbusters, classics & critically acclaimed films' },
+          movies: { heading: 'Movies', sub: 'Global hits, trending releases & all-time favorites' },
+          tv: { heading: 'TV Series', sub: 'Complete seasons with real episode stills & summaries' },
+          anime: { heading: 'Anime', sub: 'Stream top anime series in Sub or Dub' },
+        };
+        const info = titles[state.categoryType] || titles.movies;
+
+        return `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/[0.07]">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(info.heading)}</h1>
+                <p class="text-sm text-zinc-400 mt-1">${escapeHtml(info.sub)}</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-cat-sort="popular"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    state.categorySort === 'popular'
+                      ? 'bg-accent text-white'
+                      : 'bg-surface border border-white/10 text-zinc-300 hover:border-accent/50'
+                  }"
+                >
+                  Popular
+                </button>
+                <button
+                  type="button"
+                  data-cat-sort="top_rated"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    state.categorySort === 'top_rated'
+                      ? 'bg-accent text-white'
+                      : 'bg-surface border border-white/10 text-zinc-300 hover:border-accent/50'
+                  }"
+                >
+                  Top Rated
+                </button>
+              </div>
+            </div>
+
+            ${
+              state.categoryLoading && state.categoryItems.length === 0
+                ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
+                    ${Array.from({ length: 12 }, () => `<div class="aspect-[2/3] rounded-lg skeleton-box"></div>`).join('')}
+                   </div>`
+                : `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-4 sm:gap-5">
+                    ${state.categoryItems
+                      .map((item) => renderPosterCard(item).replace('w-[150px] sm:w-[168px] md:w-[178px]', 'w-full'))
+                      .join('')}
+                   </div>
+                   <div class="pt-6 flex justify-center">
+                     <button
+                       type="button"
+                       id="load-more-category-btn"
+                       class="px-6 py-2.5 rounded-lg bg-surface border border-white/15 hover:border-accent text-sm font-semibold text-white transition-colors cursor-pointer"
+                     >
+                       ${state.categoryLoading ? 'Loading...' : 'Load More Titles'}
+                     </button>
+                   </div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderWatchlistView() {
+        return `
+          <div class="space-y-6">
+            <div class="pb-4 border-b border-white/[0.07]">
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">My Watchlist</h1>
+              <p class="text-sm text-zinc-400 mt-1">${state.watchlist.length} saved title${state.watchlist.length === 1 ? '' : 's'}</p>
+            </div>
+
+            ${
+              state.watchlist.length === 0
+                ? `<div class="py-20 text-center rounded-xl bg-surface border border-white/[0.07] space-y-3">
+                    <p class="text-lg font-bold text-white">Your watchlist is empty</p>
+                    <p class="text-sm text-zinc-400">Open any movie, TV series, or anime and click "+ Watchlist" to save it here.</p>
+                    <button type="button" data-nav="home" class="mt-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-light text-white text-sm font-bold cursor-pointer">Browse Library</button>
+                   </div>`
+                : `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-4 sm:gap-5">
+                    ${state.watchlist
+                      .map((item) => renderPosterCard(item).replace('w-[150px] sm:w-[168px] md:w-[178px]', 'w-full'))
+                      .join('')}
+                   </div>`
+            }
+          </div>
+        `;
+      }
+
+      /* ==================== SEARCH VIEW ==================== */
+
+      function renderSearchView() {
+        return `
+          <div class="max-w-5xl mx-auto space-y-8">
+            <!-- Centered Glowing Red Search Box -->
+            <div class="space-y-4">
+              <div class="search-glow flex items-center gap-3 w-full px-4 py-3.5 rounded-xl bg-[#121215] border border-white/15 transition-all">
+                <svg class="w-5 h-5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+                </svg>
+                <input
+                  id="main-search-input"
+                  type="text"
+                  value="${escapeHtml(state.searchQuery)}"
+                  placeholder="Search movies, Bollywood, TV series, or anime (e.g. Panchayat, Dune, Mirzapur)..."
+                  autocomplete="off"
+                  class="w-full bg-transparent text-base sm:text-lg font-medium text-white placeholder-zinc-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  id="clear-search-btn"
+                  class="${state.searchQuery ? '' : 'hidden'} p-1 text-zinc-400 hover:text-white cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <!-- Filter Pills Row -->
+              <div id="search-filter-bar" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Dynamic Results Container (Top Relevant Result + Grid) -->
+            <div id="search-results-area" class="space-y-8"></div>
+          </div>
+        `;
+      }
+
+      function updateSearchResultsDom() {
+        const filterBar = document.getElementById('search-filter-bar');
+        const resultsArea = document.getElementById('search-results-area');
+        const clearBtn = document.getElementById('clear-search-btn');
+        if (!filterBar || !resultsArea) return;
+
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !state.searchQuery);
+        }
+
+        const q = state.searchQuery.trim();
+        const all = state.searchResults;
+        const movieCount = all.filter((x) => x.mediaType === 'movie').length;
+        const tvCount = all.filter((x) => x.mediaType === 'tv').length;
+        const animeCount = all.filter((x) => x.mediaType === 'anime').length;
+
+        const tabs = [
+          { id: 'all', label: `All Matches (${all.length})` },
+          { id: 'movie', label: `Movies (${movieCount})` },
+          { id: 'tv', label: `TV Shows (${tvCount})` },
+          { id: 'anime', label: `Anime (${animeCount})` },
+        ];
+
+        filterBar.innerHTML = tabs
+          .map((t) => {
+            const active = state.searchFilter === t.id;
+            return `
+              <button
+                type="button"
+                data-search-tab="${t.id}"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-accent text-white'
+                    : 'bg-surface border border-white/10 text-zinc-300 hover:border-accent/50'
+                }"
+              >
+                ${t.label}
+              </button>
+            `;
+          })
+          .join('');
+
+        filterBar.querySelectorAll('[data-search-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.searchFilter = btn.dataset.searchTab;
+            updateSearchResultsDom();
+          });
+        });
+
+        if (!q) {
+          const suggestions =
+            state.homeSections.recommended.length > 0
+              ? state.homeSections.recommended.slice(0, 12)
+              : FALLBACK_CATALOG;
+          resultsArea.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-zinc-400 mr-1">Try searching:</span>
+                ${['Panchayat', 'Mirzapur', 'Kota Factory', 'Dune', 'Breaking Bad', 'Interstellar', 'Solo Leveling']
+                  .map(
+                    (term) =>
+                      `<button type="button" data-quick-term="${term}" class="px-3 py-1 rounded-full bg-surface border border-white/10 hover:border-accent text-xs font-medium text-zinc-200 cursor-pointer">${term}</button>`
+                  )
+                  .join('')}
+              </div>
+
+              <h3 class="text-base font-bold text-white pt-2">Popular in Library</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
+                ${suggestions
+                  .map((item) => renderPosterCard(item).replace('w-[150px] sm:w-[168px] md:w-[178px]', 'w-full'))
+                  .join('')}
+              </div>
+            </div>
+          `;
+          bindWatchCardClicks(resultsArea);
+          resultsArea.querySelectorAll('[data-quick-term]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.searchQuery = btn.dataset.quickTerm;
+              const inp = document.getElementById('main-search-input');
+              if (inp) inp.value = state.searchQuery;
+              performLiveSearch(state.searchQuery);
+            });
+          });
+          return;
+        }
+
+        if (state.searchLoading && all.length === 0) {
+          resultsArea.innerHTML = `
+            <div class="h-52 rounded-xl skeleton-box"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
+              ${Array.from({ length: 5 }, () => `<div class="aspect-[2/3] rounded-lg skeleton-box"></div>`).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        const filtered = state.searchFilter === 'all' ? all : all.filter((x) => x.mediaType === state.searchFilter);
+
+        if (filtered.length === 0) {
+          resultsArea.innerHTML = `
+            <div class="py-16 text-center rounded-xl bg-surface border border-white/[0.07]">
+              <p class="text-base font-bold text-white">No results found for “${escapeHtml(q)}”</p>
+              <p class="text-xs text-zinc-400 mt-1">Check spelling or try switching the category filter above.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const top = filtered[0];
+        const typeLabel =
+          top.mediaType === 'tv' ? 'TELEVISION SERIES' : top.mediaType === 'anime' ? 'ANIME SERIES' : 'FEATURE FILM';
+
+        resultsArea.innerHTML = `
+          <!-- Top Relevant Result Spotlight Card -->
+          <div class="rounded-xl bg-[#121215] border border-white/10 p-5 sm:p-6">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-accent uppercase mb-4">
+              <span>✦</span>
+              <span>TOP RELEVANT RESULT</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
+              <button type="button" data-open-watch="${escapeHtml(top.id)}" class="shrink-0 w-32 sm:w-36 aspect-[2/3] rounded-lg overflow-hidden border border-white/10 hover:border-accent transition-colors cursor-pointer">
+                <img
+                  src="${top.posterUrl || FALLBACK_POSTER}"
+                  data-fb-title="${escapeHtml(top.title)}"
+                  data-fb-year="${escapeHtml(top.year || '')}"
+                  data-fb-type="${escapeHtml(top.mediaType || '')}"
+                  onerror="window.__ptvImgErr(this)"
+                  alt="${escapeHtml(top.title)}"
+                  class="w-full h-full object-cover"
+                />
+              </button>
+
+              <div class="flex-1 min-w-0 space-y-3">
+                <div>
+                  <span class="text-[11px] font-bold tracking-widest text-accent uppercase">${typeLabel}</span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">${escapeHtml(top.title)}</h2>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs font-semibold text-zinc-400">
+                  <span>${escapeHtml(top.year || 'N/A')}</span>
+                  <span class="flex items-center gap-1 text-accent">
+                    <span>★</span>
+                    <span>${escapeHtml(top.rating)}</span>
+                  </span>
+                </div>
+
+                <p class="text-sm text-zinc-300 leading-relaxed clamp-3 max-w-2xl">
+                  ${escapeHtml(top.overview)}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    data-open-watch="${escapeHtml(top.id)}"
+                    class="px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-light text-white text-xs font-extrabold tracking-wide uppercase flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>WATCH NOW</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-open-watch="${escapeHtml(top.id)}"
+                    data-scroll-details="1"
+                    class="px-5 py-2.5 rounded-lg bg-elevated hover:bg-white/10 border border-white/15 text-white text-xs font-bold tracking-wide uppercase flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>TITLE DETAILS</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- All Results Grid -->
+          <div class="space-y-4">
+            <div class="flex items-baseline justify-between gap-4">
+              <h3 class="text-lg font-bold text-white">All Results for “${escapeHtml(q)}”</h3>
+              <span class="text-xs font-medium text-zinc-400">${filtered.length} title${filtered.length === 1 ? '' : 's'} found</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
+              ${filtered
+                .map((item) => renderPosterCard(item).replace('w-[150px] sm:w-[168px] md:w-[178px]', 'w-full'))
+                .join('')}
+            </div>
+          </div>
+        `;
+
+        bindWatchCardClicks(resultsArea);
+      }
+
+      /* ==================== WATCH PAGE (ZERO OVERLAY PLAYER + REAL EPISODES) ==================== */
+
+      function renderWatchView() {
+        const w = state.activeWatch;
+        const item = w.item;
+        if (!item) return renderHomeView();
+
+        const embedUrl = buildVidoraUrl(w);
+        const inList = isInWatchlist(item.id);
+        const currentEpObj = w.episodesList.find((e) => e.episode_number === w.episode);
+        const subTitle =
+          item.mediaType === 'tv'
+            ? `S${w.season} E${w.episode}${currentEpObj?.name ? ` · ${currentEpObj.name}` : ''}`
+            : item.mediaType === 'anime'
+              ? `Episode ${w.episode} · ${w.audio.toUpperCase()}`
+              : `${item.year || ''} · Feature Film`;
+
+        return `
+          <div class="max-w-6xl mx-auto space-y-6">
+            <!-- Unobstructed Widescreen 16:9 Vidora Player (ZERO floating HTML overlays!) -->
+            <div class="w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10 shadow-2xl">
+              <iframe
+                id="vidora-watch-iframe"
+                src="${embedUrl}"
+                title="${escapeHtml(item.title)} — Prashant TV"
+                class="w-full h-full border-0 block"
+                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                allowfullscreen
+                webkitallowfullscreen
+                mozallowfullscreen
+                referrerpolicy="origin"
+              ></iframe>
+            </div>
+
+            <!-- Clean Control & Server Switcher Bar (Positioned OUTSIDE / BELOW the player) -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl bg-surface border border-white/[0.08]">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  id="watch-back-btn"
+                  class="shrink-0 px-3 py-2 rounded-lg bg-elevated hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer"
+                >
+                  ← Back
+                </button>
+                <div class="min-w-0">
+                  <h1 class="text-base sm:text-lg font-extrabold text-white truncate">${escapeHtml(item.title)}</h1>
+                  <p id="watch-subtitle-label" class="text-xs font-medium text-accent truncate">${escapeHtml(subTitle)}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Server Selector Pills -->
+                <div class="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-obsidian border border-white/10">
+                  <span class="px-2 text-[11px] font-semibold text-zinc-400">Server:</span>
+                  ${VIDORA_SERVERS.map((srv) => {
+                    const active = state.server === srv;
+                    return `
+                      <button
+                        type="button"
+                        data-watch-server="${srv}"
+                        class="px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                          active ? 'bg-accent text-white' : 'text-zinc-300 hover:text-white'
+                        }"
+                      >
+                        ${srv}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${
+                  item.mediaType === 'anime'
+                    ? `<button
+                        type="button"
+                        id="watch-audio-toggle-btn"
+                        class="px-3 py-2 rounded-lg bg-elevated border border-accent/40 text-xs font-bold text-accent hover:bg-accent/10 cursor-pointer"
+                      >
+                        Audio: ${w.audio.toUpperCase()} ↻
+                      </button>`
+                    : ''
+                }
+
+                <button
+                  type="button"
+                  id="watch-reload-btn"
+                  class="px-3 py-2 rounded-lg bg-elevated hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer"
+                >
+                  ↻ Reload
+                </button>
+
+                <button
+                  type="button"
+                  id="watch-watchlist-btn"
+                  class="px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    inList
+                      ? 'bg-accent/15 border-accent/50 text-accent'
+                      : 'bg-elevated border-white/10 text-zinc-200 hover:border-accent/50'
+                  }"
+                >
+                  ${inList ? '✓ Saved' : '+ Watchlist'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Real Episodes Grid Section (For TV Series & Anime) -->
+            <section id="watch-episodes-section" class="${item.mediaType === 'movie' ? 'hidden' : 'space-y-4 pt-2'}"></section>
+
+            <!-- Title Details & Recommendations -->
+            <section id="watch-details-section" class="space-y-8 pt-4 border-t border-white/[0.07]"></section>
+          </div>
+        `;
+      }
+
+      function renderWatchEpisodesDom() {
+        const container = document.getElementById('watch-episodes-section');
+        const w = state.activeWatch;
+        if (!container || !w.item || w.item.mediaType === 'movie') return;
+
+        const isTv = w.item.mediaType === 'tv';
+        const totalEps = w.episodesList.length;
+
+        const headerRight = isTv
+          ? `
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-zinc-400">Season:</span>
+                <select
+                  id="watch-season-select"
+                  class="px-3 py-1.5 rounded-lg bg-surface border border-white/15 text-xs font-semibold text-white focus:border-accent cursor-pointer"
+                >
+                  ${w.seasons
+                    .map(
+                      (s) =>
+                        `<option value="${s.season_number}" ${s.season_number === w.season ? 'selected' : ''}>Season ${s.season_number}</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                id="watch-prev-ep-btn"
+                class="px-3 py-1.5 rounded-lg bg-surface border border-white/10 hover:border-accent/60 text-xs font-semibold text-zinc-200 cursor-pointer"
+              >
+                ‹ Prev
+              </button>
+              <button
+                type="button"
+                id="watch-next-ep-btn"
+                class="px-3 py-1.5 rounded-lg bg-surface border border-white/10 hover:border-accent/60 text-xs font-semibold text-zinc-200 cursor-pointer"
+              >
+                Next ›
+              </button>
+            </div>
+          `
+          : `
+            <div class="flex items-center gap-2">
+              <button type="button" id="watch-prev-ep-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-white/10 hover:border-accent/60 text-xs font-semibold text-zinc-200 cursor-pointer">‹ Prev</button>
+              <button type="button" id="watch-next-ep-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-white/10 hover:border-accent/60 text-xs font-semibold text-zinc-200 cursor-pointer">Next ›</button>
+            </div>
+          `;
+
+        const cardsHtml = w.episodesLoading
+          ? Array.from({ length: 8 }, () => `<div class="h-52 rounded-xl skeleton-box"></div>`).join('')
+          : w.episodesList
+              .map((ep) => {
+                const isNowPlaying = ep.episode_number === w.episode;
+                const thumb = ep.still_path
+                  ? `${TMDB_IMG_STILL}${ep.still_path}`
+                  : ep.customThumb || w.item.backdropUrl || FALLBACK_STILL;
+                const runtimeStr = ep.runtime ? `${ep.runtime}m` : '';
+
+                return `
+                  <button
+                    type="button"
+                    data-select-episode="${ep.episode_number}"
+                    class="ep-card ${isNowPlaying ? 'is-playing' : ''} group flex flex-col text-left rounded-xl overflow-hidden bg-surface border border-white/[0.08] transition-all cursor-pointer"
+                  >
+                    <div class="relative w-full aspect-video bg-obsidian overflow-hidden">
+                      <img
+                        src="${thumb}"
+                        data-fb-kind="still"
+                        data-fb-title="${escapeHtml(ep.name || `Episode ${ep.episode_number}`)}"
+                        data-fb-type="EP ${ep.episode_number}"
+                        onerror="window.__ptvImgErr(this)"
+                        alt="${escapeHtml(ep.name || `Episode ${ep.episode_number}`)}"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                      />
+                      ${
+                        isNowPlaying
+                          ? `<span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-md bg-accent text-white text-[11px] font-extrabold flex items-center gap-1 shadow">
+                              <span>▶</span>
+                              <span>Now Playing</span>
+                            </span>`
+                          : `<div class="play-overlay absolute inset-0 bg-[#09090B]/45 flex items-center justify-center">
+                              <span class="w-9 h-9 rounded-full bg-[#09090B]/85 border border-accent/80 flex items-center justify-center text-accent">
+                                <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                              </span>
+                            </div>`
+                      }
+                    </div>
+
+                    <div class="p-3.5 flex-1 flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                        <span class="text-accent tracking-wide uppercase">EPISODE ${ep.episode_number}</span>
+                        ${runtimeStr ? `<span class="text-zinc-400 font-medium">${runtimeStr}</span>` : ''}
+                      </div>
+                      <h3 class="text-sm font-bold text-white line-clamp-1 group-hover:text-accent transition-colors">
+                        ${escapeHtml(ep.name || `Episode ${ep.episode_number}`)}
+                      </h3>
+                      <p class="text-xs text-zinc-400 clamp-2 leading-relaxed">
+                        ${escapeHtml(ep.overview || 'Stream this episode in HD on Prashant TV.')}
+                      </p>
+                    </div>
+                  </button>
+                `;
+              })
+              .join('');
+
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-baseline gap-2.5">
+              <h2 class="text-xl font-extrabold text-white">Episodes</h2>
+              <span class="text-xs sm:text-sm font-semibold text-accent">
+                ${isTv ? `Season ${w.season} · ` : ''}${totalEps} Episode${totalEps === 1 ? '' : 's'}
+              </span>
+            </div>
+            ${headerRight}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${cardsHtml}
+          </div>
+        `;
+
+        const seasonSelect = document.getElementById('watch-season-select');
+        if (seasonSelect) {
+          seasonSelect.addEventListener('change', (e) => {
+            const newSeason = parseInt(e.target.value, 10) || 1;
+            state.activeWatch.episode = 1;
+            state.activeWatch.startAt = 0;
+            loadTvSeasonEpisodes(w.item.tmdbId, newSeason);
+            saveWatchProgress(w.item, newSeason, 1, w.audio, 0, 0);
+            reloadPlayerIframe();
+          });
+        }
+
+        document.getElementById('watch-prev-ep-btn')?.addEventListener('click', () => {
+          if (w.episode > 1) {
+            selectWatchEpisode(w.episode - 1);
+          }
+        });
+
+        document.getElementById('watch-next-ep-btn')?.addEventListener('click', () => {
+          const maxEp = w.episodesList.length || 99;
+          if (w.episode < maxEp) {
+            selectWatchEpisode(w.episode + 1);
+          }
+        });
+
+        container.querySelectorAll('[data-select-episode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const epNum = parseInt(btn.dataset.selectEpisode, 10);
+            if (!Number.isNaN(epNum)) {
+              selectWatchEpisode(epNum);
+            }
+          });
+        });
+      }
+
+      function selectWatchEpisode(epNumber) {
+        const w = state.activeWatch;
+        if (!w.item) return;
+        w.episode = epNumber;
+        w.startAt = 0;
+        saveWatchProgress(w.item, w.season, w.episode, w.audio, 0, 0);
+        updateWatchSubtitleLabel();
+        renderWatchEpisodesDom();
+        reloadPlayerIframe();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderWatchDetailsDom() {
+        const container = document.getElementById('watch-details-section');
+        const w = state.activeWatch;
+        if (!container || !w.item) return;
+
+        const d = w.details || {};
+        const genres = (d.genres || []).map((g) => g.name).filter(Boolean);
+        const runtime =
+          d.runtime
+            ? `${d.runtime} min`
+            : Array.isArray(d.episode_run_time) && d.episode_run_time[0]
+              ? `${d.episode_run_time[0]}m / ep`
+              : d.runtimeText || '';
+
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row gap-6 items-start">
+            <img
+              src="${w.item.posterUrl || FALLBACK_POSTER}"
+              data-fb-title="${escapeHtml(w.item.title)}"
+              data-fb-year="${escapeHtml(w.item.year || '')}"
+              data-fb-type="${escapeHtml(w.item.mediaType || '')}"
+              onerror="window.__ptvImgErr(this)"
+              alt="${escapeHtml(w.item.title)}"
+              class="hidden md:block w-36 aspect-[2/3] rounded-xl object-cover border border-white/10 shrink-0"
+            />
+            <div class="space-y-3 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="px-2 py-0.5 rounded bg-accent/15 text-accent uppercase">${escapeHtml(w.item.mediaType)}</span>
+                <span class="text-accent">★ ${escapeHtml(w.item.rating)}</span>
+                ${w.item.year ? `<span class="text-zinc-400">• ${escapeHtml(w.item.year)}</span>` : ''}
+                ${runtime ? `<span class="text-zinc-400">• ${escapeHtml(runtime)}</span>` : ''}
+              </div>
+              <h2 class="text-xl font-bold text-white">About ${escapeHtml(w.item.title)}</h2>
+              <p class="text-sm text-zinc-300 leading-relaxed max-w-3xl">
+                ${escapeHtml(d.overview || w.item.overview || 'Ready to stream in HD.')}
+              </p>
+              ${
+                genres.length > 0
+                  ? `<div class="flex flex-wrap gap-2 pt-1">
+                      ${genres
+                        .map(
+                          (g) =>
+                            `<span class="px-2.5 py-1 rounded-md bg-surface border border-white/10 text-xs text-zinc-300">${escapeHtml(g)}</span>`
+                        )
+                        .join('')}
+                     </div>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          ${
+            w.similar && w.similar.length > 0
+              ? renderCarouselSection({
+                  id: 'watch-similar',
+                  title: 'More Like This',
+                  subtitle: 'Recommended titles based on what you are watching',
+                  items: w.similar,
+                })
+              : ''
+          }
+        `;
+
+        bindWatchCardClicks(container);
+        bindRowScrollButtons(container);
+      }
+
+      /* ==================== ROUTING & EVENT BINDING ==================== */
+
+      function navigateTo(view) {
+        if (state.view !== 'watch') {
+          state.previousView = state.view;
+        }
+        state.view = view;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (view === 'home') {
+          renderView();
+          loadHomeData();
+        } else if (['bollywood', 'movies', 'tv', 'anime'].includes(view)) {
+          loadCategoryData(view, 'popular', 1, false);
+        } else if (view === 'watchlist' || view === 'search') {
+          renderView();
+        }
+      }
+
+      function openWatchPage(itemId, scrollToDetails = false) {
+        const item = itemRegistry.get(itemId);
+        if (!item) return;
+
+        if (state.view !== 'watch') {
+          state.previousView = state.view;
+        }
+
+        const saved = state.progress[item.id];
+        state.activeWatch = {
+          item,
+          season: saved?.season || 1,
+          episode: saved?.episode || 1,
+          audio: saved?.audio || 'sub',
+          startAt: saved?.time || 0,
+          seasons: [{ season_number: saved?.season || 1, name: `Season ${saved?.season || 1}`, episode_count: 10 }],
+          episodesList: [],
+          episodesLoading: item.mediaType !== 'movie',
+          details: null,
+          similar: [],
+        };
+
+        saveWatchProgress(
+          item,
+          state.activeWatch.season,
+          state.activeWatch.episode,
+          state.activeWatch.audio,
+          state.activeWatch.startAt,
+          saved?.duration || 0
+        );
+
+        state.view = 'watch';
+        renderView();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        loadWatchMetadata(item, state.activeWatch.season);
+
+        if (scrollToDetails) {
+          setTimeout(() => {
+            document.getElementById('watch-details-section')?.scrollIntoView({ behavior: 'smooth' });
+          }, 200);
+        }
+      }
+
+      function bindWatchCardClicks(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('[data-open-watch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openWatchPage(btn.dataset.openWatch, btn.dataset.scrollDetails === '1');
+          });
+        });
+      }
+
+      function bindRowScrollButtons(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('[data-scroll-row]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const row = document.getElementById(`row-${btn.dataset.scrollRow}`);
+            const dir = parseInt(btn.dataset.scrollDir, 10) || 1;
+            if (row) {
+              row.scrollBy({ left: dir * Math.max(360, row.clientWidth * 0.78), behavior: 'smooth' });
+            }
+          });
+        });
+      }
+
+      function bindViewEvents() {
+        bindWatchCardClicks(dom.viewport);
+        bindRowScrollButtons(dom.viewport);
+
+        /* Inline nav triggers (e.g., Explore all, Browse Library) */
+        dom.viewport.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+        });
+
+        /* Category sorting & pagination */
+        dom.viewport.querySelectorAll('[data-cat-sort]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            loadCategoryData(state.categoryType, btn.dataset.catSort, 1, false);
+          });
+        });
+
+        document.getElementById('load-more-category-btn')?.addEventListener('click', () => {
+          if (!state.categoryLoading) {
+            loadCategoryData(state.categoryType, state.categorySort, state.categoryPage + 1, true);
+          }
+        });
+
+        /* Search page input & clear */
+        if (state.view === 'search') {
+          const inp = document.getElementById('main-search-input');
+          if (inp) {
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+            inp.addEventListener('input', (e) => {
+              const val = e.target.value;
+              clearTimeout(state.searchTimer);
+              state.searchTimer = setTimeout(() => performLiveSearch(val), 200);
+            });
+          }
+
+          document.getElementById('clear-search-btn')?.addEventListener('click', () => {
+            state.searchQuery = '';
+            state.searchResults = [];
+            if (inp) {
+              inp.value = '';
+              inp.focus();
+            }
+            updateSearchResultsDom();
+          });
+
+          updateSearchResultsDom();
+        }
+
+        /* Watch page buttons */
+        if (state.view === 'watch') {
+          document.getElementById('watch-back-btn')?.addEventListener('click', () => {
+            navigateTo(state.previousView || 'home');
+          });
+
+          dom.viewport.querySelectorAll('[data-watch-server]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.server = btn.dataset.watchServer;
+              saveStorage(STORAGE_KEYS.SERVER, state.server);
+              updateHeaderBadges();
+              dom.viewport.querySelectorAll('[data-watch-server]').forEach((b) => {
+                const active = b.dataset.watchServer === state.server;
+                b.className = `px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  active ? 'bg-accent text-white' : 'text-zinc-300 hover:text-white'
+                }`;
+              });
+              reloadPlayerIframe();
+              showToast(`Switched server to ${state.server}`);
+            });
+          });
+
+          document.getElementById('watch-audio-toggle-btn')?.addEventListener('click', () => {
+            state.activeWatch.audio = state.activeWatch.audio === 'sub' ? 'dub' : 'sub';
+            saveWatchProgress(
+              state.activeWatch.item,
+              state.activeWatch.season,
+              state.activeWatch.episode,
+              state.activeWatch.audio,
+              state.activeWatch.startAt,
+              0
+            );
+            renderView();
+            renderWatchEpisodesDom();
+            renderWatchDetailsDom();
+            showToast(`Anime audio: ${state.activeWatch.audio.toUpperCase()}`);
+          });
+
+          document.getElementById('watch-reload-btn')?.addEventListener('click', () => {
+            reloadPlayerIframe();
+            showToast('Reloading video stream...');
+          });
+
+          document.getElementById('watch-watchlist-btn')?.addEventListener('click', () => {
+            toggleWatchlist(state.activeWatch.item);
+            const btn = document.getElementById('watch-watchlist-btn');
+            const inList = isInWatchlist(state.activeWatch.item.id);
+            if (btn) {
+              btn.textContent = inList ? '✓ Saved' : '+ Watchlist';
+              btn.className = `px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                inList
+                  ? 'bg-accent/15 border-accent/50 text-accent'
+                  : 'bg-elevated border-white/10 text-zinc-200 hover:border-accent/50'
+              }`;
+            }
+          });
+
+          renderWatchEpisodesDom();
+          renderWatchDetailsDom();
+        }
+      }
+
+      function renderView() {
+        updateHeaderBadges();
+
+        if (state.view === 'home') {
+          dom.viewport.innerHTML = renderHomeView();
+        } else if (['bollywood', 'movies', 'tv', 'anime'].includes(state.view)) {
+          dom.viewport.innerHTML = renderCategoryView();
+        } else if (state.view === 'watchlist') {
+          dom.viewport.innerHTML = renderWatchlistView();
+        } else if (state.view === 'search') {
+          dom.viewport.innerHTML = renderSearchView();
+        } else if (state.view === 'watch') {
+          dom.viewport.innerHTML = renderWatchView();
+        }
+
+        bindViewEvents();
+      }
+
+      /* ==================== VIDORA POSTMESSAGE PROGRESS SYNC ==================== */
+
+      window.addEventListener('message', (event) => {
+        try {
+          const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          if (!data || !state.activeWatch.item) return;
+
+          if (data.type === 'PLAYER_EVENT' && data.data) {
+            const payload = data.data;
+            if (typeof payload.currentTime === 'number' && typeof payload.duration === 'number') {
+              saveWatchProgress(
+                state.activeWatch.item,
+                state.activeWatch.season,
+                state.activeWatch.episode,
+                state.activeWatch.audio,
+                payload.currentTime,
+                payload.duration
+              );
+            }
+            if (payload.event === 'ended' && state.activeWatch.item.mediaType !== 'movie') {
+              const maxEp = state.activeWatch.episodesList.length || 99;
+              if (state.activeWatch.episode < maxEp) {
+                selectWatchEpisode(state.activeWatch.episode + 1);
+              }
+            }
+          }
+        } catch (err) {
+          /* Ignore non-JSON cross-origin postMessages */
+        }
+      });
+
+      /* ==================== GLOBAL HEADER & KEYBOARD EVENTS ==================== */
+
+      function init() {
+        document.getElementById('brand-home-btn')?.addEventListener('click', () => navigateTo('home'));
+        document.getElementById('header-search-btn')?.addEventListener('click', () => navigateTo('search'));
+
+        document.getElementById('header-server-btn')?.addEventListener('click', () => {
+          const idx = VIDORA_SERVERS.indexOf(state.server);
+          state.server = VIDORA_SERVERS[(idx + 1) % VIDORA_SERVERS.length];
+          saveStorage(STORAGE_KEYS.SERVER, state.server);
+          updateHeaderBadges();
+          if (state.view === 'watch') {
+            reloadPlayerIframe();
+            dom.viewport.querySelectorAll('[data-watch-server]').forEach((b) => {
+              const active = b.dataset.watchServer === state.server;
+              b.className = `px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                active ? 'bg-accent text-white' : 'text-zinc-300 hover:text-white'
+              }`;
+            });
+          }
+          showToast(`Active server: ${state.server}`);
+        });
+
+        document.querySelectorAll('header .nav-link').forEach((btn) => {
+          btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            navigateTo('search');
+          } else if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+            e.preventDefault();
+            navigateTo('search');
+          } else if (e.key === 'Escape' && (state.view === 'search' || state.view === 'watch')) {
+            navigateTo(state.previousView || 'home');
+          }
+        });
+
+        updateHeaderBadges();
+        renderView();
+        loadHomeData();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
